@@ -9,6 +9,7 @@ namespace Copyfy.Views;
 public partial class FilterPanel : UserControl
 {
     public event EventHandler<FilterType>? FilterChanged;
+    public event EventHandler? CloseRequested;
     
     private FilterType _currentFilter = FilterType.Text;
     
@@ -20,6 +21,12 @@ public partial class FilterPanel : UserControl
     private void InitializeComponent()
     {
         AvaloniaXamlLoader.Load(this);
+    }
+    
+    private void OnCloseClick(object? sender, RoutedEventArgs e)
+    {
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+        e.Handled = true;
     }
     
     private void OnTextClick(object? sender, RoutedEventArgs e)

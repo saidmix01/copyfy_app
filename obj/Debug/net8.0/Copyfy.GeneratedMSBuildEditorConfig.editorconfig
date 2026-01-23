@@ -43,3 +43,6 @@ build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
 [/home/said-laptod/Documentos/copyfy/copyfy_app/Views/SettingsModal.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/Views/TextViewerModal.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml

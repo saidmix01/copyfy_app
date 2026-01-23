@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Copyfy")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dae01797d4754c496d991f5caeff987f20f120ee")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+653a33937133e4a5c5deac5f402f090a23ef295a")]
 [assembly: System.Reflection.AssemblyProductAttribute("Copyfy")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Copyfy")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

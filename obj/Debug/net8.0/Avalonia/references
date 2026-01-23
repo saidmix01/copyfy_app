@@ -22,6 +22,7 @@
 /home/said-laptod/.nuget/packages/litedb/5.0.17/lib/netstandard2.0/LiteDB.dll
 /home/said-laptod/.nuget/packages/microcom.runtime/0.11.0/lib/net5.0/MicroCom.Runtime.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/Microsoft.CSharp.dll
+/home/said-laptod/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/7.0.0/lib/net7.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/Microsoft.VisualBasic.Core.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/Microsoft.VisualBasic.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/Microsoft.Win32.Primitives.dll
@@ -29,6 +30,7 @@
 /home/said-laptod/.nuget/packages/microsoft.win32.systemevents/6.0.0/lib/net6.0/Microsoft.Win32.SystemEvents.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/mscorlib.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/netstandard.dll
+/home/said-laptod/.nuget/packages/sharphook/5.3.0/lib/net8.0/SharpHook.dll
 /home/said-laptod/.nuget/packages/skiasharp/2.88.7/lib/net6.0/SkiaSharp.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/System.AppContext.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/System.Buffers.dll
@@ -187,5 +189,6 @@
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/System.Xml.XmlSerializer.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/System.Xml.XPath.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/System.Xml.XPath.XDocument.dll
+/home/said-laptod/.nuget/packages/textcopy/6.2.1/lib/net6.0/TextCopy.dll
 /home/said-laptod/.nuget/packages/tmds.dbus.protocol/0.15.0/lib/net6.0/Tmds.DBus.Protocol.dll
 /usr/lib/dotnet/packs/Microsoft.NETCore.App.Ref/8.0.22/ref/net8.0/WindowsBase.dll

@@ -1,0 +1,103 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Copyfy.Views.TextViewerWindow"
+        Title="Visor de Texto"
+        Width="600"
+        Height="700"
+        MinWidth="500"
+        MinHeight="400"
+        MaxWidth="900"
+        MaxHeight="900"
+        WindowStartupLocation="Manual"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="AcrylicBlur"
+        ShowInTaskbar="False">
+    <Border Background="#1E1E1E"
+            CornerRadius="12"
+            BorderThickness="1"
+            BorderBrush="#3A3A3A"
+            Margin="8">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Header -->
+            <Border Grid.Row="0"
+                    x:Name="TitleBar"
+                    Background="#252525"
+                    CornerRadius="12,12,0,0"
+                    Padding="16,12"
+                    Cursor="Arrow">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <!-- Title -->
+                    <TextBlock Grid.Column="0"
+                               Text="Visor de Texto"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="#FFFFFF"
+                               VerticalAlignment="Center"/>
+                    
+                    <!-- Close Button -->
+                    <Button Grid.Column="1"
+                            x:Name="CloseButton"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Width="28"
+                            Height="28"
+                            Cursor="Hand"
+                            ToolTip.Tip="Cerrar (ESC)"
+                            Click="OnCloseClick"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            CornerRadius="14"
+                            Padding="0">
+                        <Path Data="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                              Fill="#CCCCCC"
+                              Stretch="Uniform"
+                              Width="12"
+                              Height="12"/>
+                        <Button.Styles>
+                            <Style Selector="Button:pointerover">
+                                <Setter Property="Background" Value="#3A3A3A"/>
+                            </Style>
+                            <Style Selector="Button:pointerover Path">
+                                <Setter Property="Fill" Value="#FFFFFF"/>
+                            </Style>
+                        </Button.Styles>
+                    </Button>
+                </Grid>
+            </Border>
+            
+            <!-- Editor Container -->
+            <Border Grid.Row="1"
+                    Background="#1E1E1E"
+                    CornerRadius="0,0,12,12"
+                    Padding="16">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              Background="#1E1E1E">
+                    <TextBox x:Name="TextEditor"
+                             FontFamily="Consolas, 'Courier New', monospace"
+                             FontSize="13"
+                             Foreground="#D4D4D4"
+                             Background="#1E1E1E"
+                             BorderThickness="0"
+                             AcceptsReturn="True"
+                             AcceptsTab="True"
+                             TextWrapping="NoWrap"
+                             Watermark=""
+                             IsReadOnly="False"
+                             KeyDown="OnTextEditorKeyDown"/>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

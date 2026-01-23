@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "aRXZpGm0TWhMXHPwvyLGkiET2LAzNdo3YvpXXlq89irsBuCYXOJ5cGs/3p7US6zHuJdXuyIB6vu+Kq5O4brOJw==",
+  "dgSpecHash": "s77bvIelMvLu+3jyu3RRQU/Sl0Kvow3AFeKtUM+BX4hXACeH/yHZM8JLbQKzT1V6cMeM/L+3Jr2I+aies6eSMA==",
   "success": true,
   "projectFilePath": "/home/said-laptod/Documentos/copyfy/copyfy_app/Copyfy.csproj",
   "expectedPackageFiles": [
@@ -24,7 +24,9 @@
     "/home/said-laptod/.nuget/packages/harfbuzzsharp.nativeassets.win32/7.3.0/harfbuzzsharp.nativeassets.win32.7.3.0.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/litedb/5.0.17/litedb.5.0.17.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/microcom.runtime/0.11.0/microcom.runtime.0.11.0.nupkg.sha512",
+    "/home/said-laptod/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/7.0.0/microsoft.extensions.dependencyinjection.abstractions.7.0.0.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/microsoft.win32.systemevents/6.0.0/microsoft.win32.systemevents.6.0.0.nupkg.sha512",
+    "/home/said-laptod/.nuget/packages/sharphook/5.3.0/sharphook.5.3.0.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/skiasharp/2.88.7/skiasharp.2.88.7.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/skiasharp.nativeassets.linux/2.88.7/skiasharp.nativeassets.linux.2.88.7.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/skiasharp.nativeassets.macos/2.88.7/skiasharp.nativeassets.macos.2.88.7.nupkg.sha512",
@@ -34,6 +36,7 @@
     "/home/said-laptod/.nuget/packages/system.drawing.common/6.0.0/system.drawing.common.6.0.0.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/system.io.pipelines/6.0.0/system.io.pipelines.6.0.0.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/system.numerics.vectors/4.5.0/system.numerics.vectors.4.5.0.nupkg.sha512",
+    "/home/said-laptod/.nuget/packages/textcopy/6.2.1/textcopy.6.2.1.nupkg.sha512",
     "/home/said-laptod/.nuget/packages/tmds.dbus.protocol/0.15.0/tmds.dbus.protocol.0.15.0.nupkg.sha512"
   ],
   "logs": []

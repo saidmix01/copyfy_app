@@ -173,7 +173,8 @@
                                     CornerRadius="8"
                                     Padding="12"
                                     BorderThickness="0"
-                                    Margin="0,0,0,4">
+                                    Margin="0,0,0,4"
+                                    PointerPressed="OnItemClick">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -182,14 +183,40 @@
                                     
                                     <!-- Contenido: Texto o Imagen -->
                                     <Grid Grid.Column="0">
-                                        <!-- Texto -->
-                                        <TextBlock Text="{Binding Content}"
-                                                   FontFamily="Consolas, Courier New, monospace"
-                                                   FontSize="12"
-                                                   Foreground="#E0E0E0"
-                                                   TextWrapping="Wrap"
-                                                   LineHeight="18"
-                                                   IsVisible="{Binding Type, Converter={StaticResource TextVisibilityConverter}}"/>
+                                        <!-- Texto con contenedor limitado -->
+                                        <Grid IsVisible="{Binding Type, Converter={StaticResource TextVisibilityConverter}}">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            
+                                            <!-- Contenedor de texto con altura máxima -->
+                                            <Border Grid.Row="0"
+                                                    MaxHeight="120"
+                                                    ClipToBounds="True">
+                                                <TextBlock Text="{Binding Content}"
+                                                           FontFamily="Consolas, Courier New, monospace"
+                                                           FontSize="12"
+                                                           Foreground="#E0E0E0"
+                                                           TextWrapping="Wrap"
+                                                           LineHeight="18"/>
+                                            </Border>
+                                            
+                                            <!-- Degradado cuando hay overflow -->
+                                            <Border Grid.Row="0"
+                                                    MaxHeight="120"
+                                                    IsVisible="{Binding IsTextOverflowing}"
+                                                    VerticalAlignment="Bottom"
+                                                    Height="40"
+                                                    IsHitTestVisible="False">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Offset="0" Color="Transparent"/>
+                                                        <GradientStop Offset="1" Color="#252525"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                        </Grid>
                                         
                                         <!-- Imagen -->
                                         <Image Source="{Binding ImageBase64, Converter={StaticResource Base64ToImageConverter}}"
@@ -206,6 +233,32 @@
                                                 Spacing="6"
                                                 Margin="8,0,0,0"
                                                 VerticalAlignment="Top">
+                                        <!-- Botón "Ver más" (ojo) - solo para texto con overflow -->
+                                        <Button Background="Transparent"
+                                                BorderThickness="0"
+                                                Width="20"
+                                                Height="20"
+                                                Padding="0"
+                                                Cursor="Hand"
+                                                ToolTip.Tip="Ver texto completo"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{Binding IsTextOverflowing}"
+                                                Click="OnViewTextClick">
+                                            <Path Data="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
+                                                  Fill="#888888"
+                                                  Stretch="Uniform"
+                                                  Width="16"
+                                                  Height="16"
+                                                  Opacity="0.6"/>
+                                            <Button.Styles>
+                                                <Style Selector="Button:pointerover Path">
+                                                    <Setter Property="Opacity" Value="1"/>
+                                                    <Setter Property="Fill" Value="#4A9EFF"/>
+                                                </Style>
+                                            </Button.Styles>
+                                        </Button>
+                                        
                                         <Button Background="Transparent"
                                                 BorderThickness="0"
                                                 Width="20"
@@ -421,20 +474,17 @@
         
         <!-- Filter Panel Overlay -->
         <Border x:Name="FilterPanelOverlay"
-                Background="Transparent"
+                Background="#80000000"
                 IsVisible="False"
-                ZIndex="50"
+                ZIndex="100"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"
                 PointerPressed="OnFilterPanelOverlayClick">
-            <Border x:Name="FilterPanelContainer"
-                    Background="Transparent"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Bottom"
-                    Margin="20,0,0,56"
-                    PointerPressed="OnFilterPanelClick">
+            <Grid HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  PointerPressed="OnFilterPanelClick">
                 <views:FilterPanel x:Name="FilterPanel" DataContext="{Binding}"/>
-            </Border>
+            </Grid>
         </Border>
     </Grid>
 </Window>

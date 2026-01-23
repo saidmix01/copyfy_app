@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Controls;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Copyfy.Models;
 using Copyfy.Repositories;
 using Copyfy.Services;
@@ -14,6 +16,7 @@ namespace Copyfy.ViewModels;
 /// <summary>
 /// ViewModel principal de la ventana.
 /// Gestiona tabs (Texto, Imágenes, Favoritos) y carga datos desde repositorio.
+/// La UI se actualiza reactivamente basándose en la base de datos como única fuente de verdad.
 /// </summary>
 public partial class MainWindowViewModel : ObservableObject
 {
@@ -21,6 +24,8 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly ClipboardRepository _clipboardRepository;
     private readonly ImageService _imageService;
     private readonly ClipboardMonitorService _clipboardMonitor;
+    private readonly ClipboardPipelineService _pipelineService;
+    private readonly PasteService _pasteService;
     private FilterType _currentFilter = FilterType.Text;
     
     // Guardar el índice seleccionado por cada tab
@@ -29,7 +34,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<ClipboardItemViewModel> items = new();
     
-    // Colección completa de items (sin filtrar por búsqueda)
+    // Colección completa de items del tab actual (sin filtrar por búsqueda)
     private ObservableCollection<ClipboardItemViewModel> _allItems = new();
 
     private string _searchText = string.Empty;
@@ -60,6 +65,14 @@ public partial class MainWindowViewModel : ObservableObject
         _dbService = new DatabaseService();
         _imageService = new ImageService();
         _clipboardRepository = new ClipboardRepository(_dbService, _imageService);
+        _pasteService = new PasteService();
+        
+        var deviceId = GetDeviceId();
+        _pipelineService = new ClipboardPipelineService(_clipboardRepository, _imageService, deviceId);
+        
+        // Suscribirse al evento del pipeline
+        _pipelineService.ItemProcessed += OnItemProcessed;
+        
         SelectedTab = FilterType.Text;
         
         // Inicializar monitoreo del portapapeles
@@ -83,25 +96,49 @@ public partial class MainWindowViewModel : ObservableObject
             });
         });
     }
+
+    /// <summary>
+    /// Establece la referencia a la ventana principal en el servicio de pegado.
+    /// </summary>
+    public void SetMainWindow(Avalonia.Controls.Window mainWindow)
+    {
+        _pasteService.SetMainWindow(mainWindow);
+    }
+
+    /// <summary>
+    /// Establece la referencia al TrayIcon en el servicio de pegado para notificaciones.
+    /// </summary>
+    public void SetTrayIcon(TrayIcon? trayIcon)
+    {
+        _pasteService.SetTrayIcon(trayIcon);
+    }
     
     /// <summary>
-    /// Aplica el filtro de búsqueda solo cuando estamos en el tab de Texto.
+    /// Callback cuando el pipeline procesa un item (nuevo o actualizado).
+    /// Se ejecuta en background thread, debe usar Dispatcher para actualizar UI.
+    /// </summary>
+    private void OnItemProcessed(object? sender, ClipboardItemProcessedEventArgs e)
+    {
+        // Recargar datos desde la BD (fuente de verdad)
+        Dispatcher.UIThread.Post(() =>
+        {
+            RefreshCurrentTab();
+        });
+    }
+    
+    /// <summary>
+    /// Aplica el filtro de búsqueda sobre el resultado del tab activo.
+    /// Case-insensitive, optimizado para rendimiento.
     /// </summary>
     private void ApplySearchFilter()
     {
-        // Solo aplicar búsqueda cuando estamos en el tab de Texto
-        if (_currentFilter != FilterType.Text)
-        {
-            return;
-        }
-        
         Dispatcher.UIThread.Post(() =>
         {
             Items.Clear();
             
             if (string.IsNullOrWhiteSpace(_searchText))
             {
-                // Si no hay texto de búsqueda, mostrar todos los items
+                // Si no hay texto de búsqueda, mostrar todos los items del tab
                 foreach (var item in _allItems)
                 {
                     Items.Add(item);
@@ -109,15 +146,21 @@ public partial class MainWindowViewModel : ObservableObject
             }
             else
             {
-                // Filtrar solo items de texto que contengan el texto de búsqueda
+                // Filtrar items que contengan el texto de búsqueda
                 var searchLower = _searchText.ToLowerInvariant();
                 foreach (var item in _allItems)
                 {
-                    // Solo filtrar items de tipo texto
+                    // Para texto: buscar en Content
+                    // Para imágenes: no se busca (o se podría buscar en metadata si se agrega)
                     if (item.Type == "text" && 
                         !string.IsNullOrEmpty(item.Content) &&
                         item.Content.ToLowerInvariant().Contains(searchLower))
                     {
+                        Items.Add(item);
+                    }
+                    else if (item.Type == "image")
+                    {
+                        // Las imágenes no se filtran por búsqueda por ahora
                         Items.Add(item);
                     }
                 }
@@ -127,20 +170,21 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// Callback cuando se detecta texto en el portapapeles.
+    /// Delega al pipeline para procesamiento completo.
     /// </summary>
     private async Task OnClipboardTextChanged(string text)
     {
         System.Diagnostics.Debug.WriteLine($"[MainWindowViewModel] OnClipboardTextChanged called, text length: {text.Length}");
         Console.WriteLine($"[MainWindowViewModel] OnClipboardTextChanged called, text length: {text.Length}");
-        await AddTextItemAsync(text);
+        await _pipelineService.ProcessTextAsync(text);
     }
 
     /// <summary>
     /// Callback cuando se detecta imagen en el portapapeles.
+    /// Delega al pipeline para procesamiento completo.
     /// </summary>
     private async Task OnClipboardImageChanged(string imageBase64, string mimeType)
     {
-        // Validar que el Base64 tenga un tamaño razonable (mínimo 100 caracteres para ser válido)
         if (string.IsNullOrEmpty(imageBase64) || imageBase64.Length < 100)
         {
             System.Diagnostics.Debug.WriteLine($"[MainWindowViewModel] OnClipboardImageChanged: Invalid base64 (null or too short: {imageBase64?.Length ?? 0})");
@@ -150,11 +194,12 @@ public partial class MainWindowViewModel : ObservableObject
         
         System.Diagnostics.Debug.WriteLine($"[MainWindowViewModel] OnClipboardImageChanged called, base64 length: {imageBase64.Length}");
         Console.WriteLine($"[MainWindowViewModel] OnClipboardImageChanged called, base64 length: {imageBase64.Length}");
-        await AddImageItemAsync(imageBase64, mimeType);
+        await _pipelineService.ProcessImageAsync(imageBase64, mimeType);
     }
 
     /// <summary>
-    /// Carga datos según el filtro activo.
+    /// Carga datos desde la base de datos según el filtro activo.
+    /// Ejecutado en background thread, actualiza UI con Dispatcher.
     /// </summary>
     private void LoadData(int? restoreIndex = null)
     {
@@ -170,38 +215,20 @@ public partial class MainWindowViewModel : ObservableObject
 
             var itemsList = dbItems.ToList();
             
-            // Debug: verificar que se están cargando las imágenes
             System.Diagnostics.Debug.WriteLine($"[LoadData] Filter: {_currentFilter}, Items found: {itemsList.Count}");
-            foreach (var item in itemsList)
-            {
-                System.Diagnostics.Debug.WriteLine($"[LoadData] Item: Type={item.Type}, HasImageBase64={!string.IsNullOrEmpty(item.ImageBase64)}, ImageBase64Length={item.ImageBase64?.Length ?? 0}");
-            }
 
             Dispatcher.UIThread.Post(() =>
             {
-                // Guardar todos los items en _allItems
+                // Guardar todos los items del tab en _allItems
                 _allItems.Clear();
                 foreach (var item in itemsList)
                 {
                     var vm = CreateViewModel(item);
                     _allItems.Add(vm);
-                    System.Diagnostics.Debug.WriteLine($"[LoadData] Added VM: Type={vm.Type}, HasImageBase64={!string.IsNullOrEmpty(vm.ImageBase64)}");
                 }
                 
-                // Aplicar filtro de búsqueda si estamos en tab Texto
-                if (_currentFilter == FilterType.Text)
-                {
-                    ApplySearchFilter();
-                }
-                else
-                {
-                    // Para otros tabs, mostrar todos los items
-                    Items.Clear();
-                    foreach (var item in _allItems)
-                    {
-                        Items.Add(item);
-                    }
-                }
+                // Aplicar filtro de búsqueda si hay texto
+                ApplySearchFilter();
                 
                 // Restaurar el índice después de cargar los datos
                 if (restoreIndex.HasValue)
@@ -212,9 +239,18 @@ public partial class MainWindowViewModel : ObservableObject
             });
         });
     }
+    
+    /// <summary>
+    /// Refresca el tab actual recargando datos desde la BD.
+    /// </summary>
+    private void RefreshCurrentTab()
+    {
+        var currentIndex = SelectedIndex;
+        LoadData(currentIndex);
+    }
 
     /// <summary>
-    /// Cambia el filtro activo y recarga los datos.
+    /// Cambia el filtro activo (tab) y recarga los datos.
     /// </summary>
     public void SetFilter(FilterType filterType)
     {
@@ -239,182 +275,6 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Agrega un item de texto al portapapeles.
-    /// </summary>
-    public async Task AddTextItemAsync(string textContent, string? mimeType = null)
-    {
-        if (string.IsNullOrWhiteSpace(textContent))
-        {
-            return;
-        }
-
-        var item = new ClipboardItem
-        {
-            Type = "text",
-            TextContent = textContent,
-            MimeType = mimeType ?? "text/plain",
-            SizeBytes = System.Text.Encoding.UTF8.GetByteCount(textContent),
-            Favorite = false,
-            DeviceId = GetDeviceId()
-        };
-
-        await Task.Run(async () =>
-        {
-            var savedItem = await _clipboardRepository.AddOrUpdateAsync(item);
-
-            Dispatcher.UIThread.Post(() =>
-            {
-                var vm = CreateViewModel(savedItem);
-                
-                // Agregar a _allItems siempre
-                _allItems.Insert(0, vm);
-                
-                // Agregar al tab correspondiente según el tipo y filtro actual
-                if (_currentFilter == FilterType.Text && savedItem.Type == "text")
-                {
-                    // Si hay búsqueda activa, aplicar filtro
-                    if (string.IsNullOrWhiteSpace(_searchText) || 
-                        (!string.IsNullOrEmpty(vm.Content) && vm.Content.ToLowerInvariant().Contains(_searchText.ToLowerInvariant())))
-                    {
-                        Items.Insert(0, vm);
-                    }
-                }
-                else if (_currentFilter == FilterType.Image && savedItem.Type == "image")
-                {
-                    Items.Insert(0, vm);
-                }
-                else if (_currentFilter == FilterType.Favorites && savedItem.Favorite)
-                {
-                    Items.Insert(0, vm);
-                }
-            });
-        });
-    }
-
-    /// <summary>
-    /// Agrega un item de imagen al portapapeles.
-    /// </summary>
-    public async Task AddImageItemAsync(string imageBase64, string mimeType = "image/png")
-    {
-        if (string.IsNullOrWhiteSpace(imageBase64) || imageBase64.Length < 100)
-        {
-            System.Diagnostics.Debug.WriteLine($"[AddImageItemAsync] Invalid base64 (null or too short: {imageBase64?.Length ?? 0})");
-            return;
-        }
-
-        // Calcular hash ANTES de crear el item para verificar duplicados
-        var hash = HashService.CalculateHash("image", imageBase64);
-        
-        System.Diagnostics.Debug.WriteLine($"[AddImageItemAsync] Processing image, hash: {hash.Substring(0, Math.Min(16, hash.Length))}...");
-
-        await Task.Run(async () =>
-        {
-            // Verificar si ya existe en la BD (deduplicación)
-            var existing = _clipboardRepository.GetByHash(hash);
-            if (existing != null)
-            {
-                System.Diagnostics.Debug.WriteLine($"[AddImageItemAsync] Image already exists in DB (hash match), skipping. Id: {existing.Id}");
-                Console.WriteLine($"[AddImageItemAsync] Image already exists in DB (hash match), skipping. Id: {existing.Id}");
-                
-                // Solo actualizar updated_at si es necesario
-                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                if (existing.UpdatedAt < now - 1) // Solo actualizar si pasó más de 1 segundo
-                {
-                    existing.UpdatedAt = now;
-                    existing.Version++;
-                    _clipboardRepository.Update(existing);
-                }
-                
-                Dispatcher.UIThread.Post(() =>
-                {
-                    var vm = CreateViewModel(existing);
-                    
-                    // Actualizar o agregar en _allItems
-                    var existingInAll = _allItems.FirstOrDefault(x => x.Id == existing.Id);
-                    if (existingInAll != null)
-                    {
-                        _allItems.Remove(existingInAll);
-                    }
-                    _allItems.Insert(0, vm);
-                    
-                    // Verificar si ya está en la lista UI
-                    var existingVm = Items.FirstOrDefault(x => x.Id == existing.Id);
-                    if (existingVm == null)
-                    {
-                        // Si no está en la lista y corresponde al filtro actual, agregarlo
-                        if (_currentFilter == FilterType.Image && existing.Type == "image")
-                        {
-                            Items.Insert(0, vm);
-                        }
-                        else if (_currentFilter == FilterType.Favorites && existing.Favorite)
-                        {
-                            Items.Insert(0, vm);
-                        }
-                        else if (_currentFilter == FilterType.Text && existing.Type == "text")
-                        {
-                            // Si hay búsqueda activa, aplicar filtro
-                            if (string.IsNullOrWhiteSpace(_searchText) || 
-                                (!string.IsNullOrEmpty(vm.Content) && vm.Content.ToLowerInvariant().Contains(_searchText.ToLowerInvariant())))
-                            {
-                                Items.Insert(0, vm);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // Si ya está en la lista, moverlo al principio
-                        Items.Remove(existingVm);
-                        Items.Insert(0, vm);
-                    }
-                });
-                return;
-            }
-
-            var item = new ClipboardItem
-            {
-                Type = "image",
-                ImageBase64 = imageBase64,
-                MimeType = mimeType,
-                SizeBytes = (imageBase64.Length * 3) / 4, // Aproximación Base64
-                Favorite = false,
-                DeviceId = GetDeviceId(),
-                Hash = hash // Asignar hash calculado
-            };
-
-            var savedItem = await _clipboardRepository.AddOrUpdateAsync(item);
-            
-            System.Diagnostics.Debug.WriteLine($"[AddImageItemAsync] New image saved: Id={savedItem.Id}, Hash={savedItem.Hash.Substring(0, Math.Min(16, savedItem.Hash.Length))}...");
-
-            Dispatcher.UIThread.Post(() =>
-            {
-                var vm = CreateViewModel(savedItem);
-                
-                // Agregar a _allItems siempre
-                _allItems.Insert(0, vm);
-                
-                // Verificar si ya está en la lista (por si acaso)
-                var existingVm = Items.FirstOrDefault(x => x.Id == savedItem.Id);
-                if (existingVm != null)
-                {
-                    // Ya está en la lista, no agregar de nuevo
-                    System.Diagnostics.Debug.WriteLine($"[AddImageItemAsync] Image already in UI list, skipping duplicate");
-                    return;
-                }
-                
-                // Agregar al tab correspondiente según el tipo y filtro actual
-                if (_currentFilter == FilterType.Image && savedItem.Type == "image")
-                {
-                    Items.Insert(0, vm);
-                }
-                else if (_currentFilter == FilterType.Favorites && savedItem.Favorite)
-                {
-                    Items.Insert(0, vm);
-                }
-            });
-        });
-    }
-
-    /// <summary>
     /// Alterna el estado de favorito de un item.
     /// </summary>
     public void ToggleFavorite(string id)
@@ -424,84 +284,10 @@ public partial class MainWindowViewModel : ObservableObject
             var success = _clipboardRepository.ToggleFavorite(id);
             if (!success) return;
 
-            var item = _clipboardRepository.GetById(id);
-            if (item == null) return;
-
+            // Recargar datos desde la BD (fuente de verdad)
             Dispatcher.UIThread.Post(() =>
             {
-                var vmItem = Items.FirstOrDefault(x => x.Id == id);
-                var vmItemAll = _allItems.FirstOrDefault(x => x.Id == id);
-                
-                // Actualizar en _allItems
-                if (vmItemAll != null)
-                {
-                    vmItemAll.IsFavorite = item.Favorite;
-                }
-                
-                // Si estamos en tab Favoritos
-                if (_currentFilter == FilterType.Favorites)
-                {
-                    if (vmItem != null)
-                    {
-                        vmItem.IsFavorite = item.Favorite;
-                        
-                        if (!item.Favorite)
-                        {
-                            // Si se desmarcó, remover de la lista
-                            Items.Remove(vmItem);
-                        }
-                    }
-                    else if (item.Favorite)
-                    {
-                        // Si no está en la lista pero ahora es favorito, agregarlo
-                        var vm = CreateViewModel(item);
-                        Items.Insert(0, vm);
-                    }
-                }
-                else if (_currentFilter == FilterType.Text)
-                {
-                    // Si estamos en tab Texto y se marca como favorito, removerlo
-                    if (vmItem != null)
-                    {
-                        vmItem.IsFavorite = item.Favorite;
-                        
-                        if (item.Favorite)
-                        {
-                            // Si se marcó como favorito, remover del tab de Texto
-                            Items.Remove(vmItem);
-                        }
-                        else
-                        {
-                            // Si se desmarcó como favorito y hay búsqueda, verificar si debe aparecer
-                            if (!string.IsNullOrWhiteSpace(_searchText))
-                            {
-                                if (string.IsNullOrEmpty(vmItem.Content) || 
-                                    !vmItem.Content.ToLowerInvariant().Contains(_searchText.ToLowerInvariant()))
-                                {
-                                    Items.Remove(vmItem);
-                                }
-                            }
-                        }
-                    }
-                    else if (!item.Favorite && string.IsNullOrWhiteSpace(_searchText))
-                    {
-                        // Si se desmarcó como favorito y no hay búsqueda, agregarlo si es texto
-                        if (item.Type == "text")
-                        {
-                            var vm = CreateViewModel(item);
-                            Items.Insert(0, vm);
-                        }
-                    }
-                }
-                else if (_currentFilter == FilterType.Image)
-                {
-                    // Si estamos en tab Imágenes
-                    if (vmItem != null)
-                    {
-                        // Actualizar el estado visual de la estrella
-                        vmItem.IsFavorite = item.Favorite;
-                    }
-                }
+                RefreshCurrentTab();
             });
         });
     }
@@ -515,19 +301,10 @@ public partial class MainWindowViewModel : ObservableObject
         {
             _clipboardRepository.SoftDelete(id);
 
+            // Recargar datos desde la BD (fuente de verdad)
             Dispatcher.UIThread.Post(() =>
             {
-                var item = Items.FirstOrDefault(x => x.Id == id);
-                if (item != null)
-                {
-                    Items.Remove(item);
-                }
-                
-                var itemAll = _allItems.FirstOrDefault(x => x.Id == id);
-                if (itemAll != null)
-                {
-                    _allItems.Remove(itemAll);
-                }
+                RefreshCurrentTab();
             });
         });
     }
@@ -537,25 +314,17 @@ public partial class MainWindowViewModel : ObservableObject
     /// </summary>
     private ClipboardItemViewModel CreateViewModel(ClipboardItem item)
     {
-        var vm = new ClipboardItemViewModel
+        return new ClipboardItemViewModel(_pasteService)
         {
             Id = item.Id,
             Type = item.Type,
             Content = item.Type == "text" ? item.TextContent ?? string.Empty : string.Empty,
             ImageBase64 = item.ImageBase64,
-            ImagePath = item.ImagePath,
-            IsFavorite = item.Favorite,
+            ImagePath = item.ImagePath ?? item.PhysicalPath,
+            IsFavorite = item.Favorite || item.IsFavorite,
             MimeType = item.MimeType,
             SizeBytes = item.SizeBytes
         };
-        
-        // Debug
-        if (item.Type == "image")
-        {
-            System.Diagnostics.Debug.WriteLine($"[CreateViewModel] Image item: Id={item.Id}, HasImageBase64={!string.IsNullOrEmpty(item.ImageBase64)}, ImageBase64Length={item.ImageBase64?.Length ?? 0}");
-        }
-        
-        return vm;
     }
 
     private string GetDeviceId()
@@ -571,6 +340,13 @@ public partial class MainWindowViewModel : ObservableObject
 /// </summary>
 public partial class ClipboardItemViewModel : ObservableObject
 {
+    private readonly PasteService? _pasteService;
+
+    public ClipboardItemViewModel(PasteService? pasteService = null)
+    {
+        _pasteService = pasteService;
+    }
+
     [ObservableProperty]
     private string id = string.Empty;
 
@@ -594,4 +370,75 @@ public partial class ClipboardItemViewModel : ObservableObject
 
     [ObservableProperty]
     private long? sizeBytes;
+
+    /// <summary>
+    /// Indica si el texto excede la altura máxima permitida.
+    /// Se calcula basándose en la longitud del texto (estimación eficiente).
+    /// </summary>
+    public bool IsTextOverflowing
+    {
+        get
+        {
+            // Solo para items de texto
+            if (Type != "text" || string.IsNullOrEmpty(Content))
+                return false;
+            
+            // Estimación: ~250 caracteres pueden exceder 120-150px de altura
+            // con font size 12px y line height 18px (aproximadamente 6-8 líneas)
+            // Este cálculo es eficiente y no requiere medición costosa en UI thread
+            return Content.Length > 250;
+        }
+    }
+
+    /// <summary>
+    /// Comando para abrir el visor de texto completo.
+    /// </summary>
+    [RelayCommand]
+    private void OpenTextViewer()
+    {
+        // Este comando será manejado desde el code-behind de MainWindow
+        // El ViewModel solo expone el comando, la lógica de UI se maneja en la vista
+        OpenTextViewerRequested?.Invoke(this, Content);
+    }
+
+    /// <summary>
+    /// Evento que se dispara cuando se solicita abrir el visor de texto.
+    /// </summary>
+    public event EventHandler<string>? OpenTextViewerRequested;
+
+    /// <summary>
+    /// Comando para pegar el item del portapapeles hacia la aplicación activa.
+    /// </summary>
+    [RelayCommand]
+    private async Task PasteAsync()
+    {
+        System.Diagnostics.Debug.WriteLine($"[ClipboardItemViewModel] PasteAsync llamado - Tipo: {Type}, ID: {Id}");
+        Console.WriteLine($"[ClipboardItemViewModel] PasteAsync llamado - Tipo: {Type}, ID: {Id}");
+        
+        if (_pasteService != null)
+        {
+            System.Diagnostics.Debug.WriteLine("[ClipboardItemViewModel] Ejecutando PasteClipboardItemAsync...");
+            Console.WriteLine("[ClipboardItemViewModel] Ejecutando PasteClipboardItemAsync...");
+            
+            // El servicio maneja los threads correctamente internamente
+            // No necesitamos Task.Run aquí ya que el método es async
+            await _pasteService.PasteClipboardItemAsync(this);
+            
+            System.Diagnostics.Debug.WriteLine("[ClipboardItemViewModel] PasteAsync completado");
+            Console.WriteLine("[ClipboardItemViewModel] PasteAsync completado");
+        }
+        else
+        {
+            System.Diagnostics.Debug.WriteLine("[ClipboardItemViewModel] ERROR: _pasteService es null!");
+            Console.WriteLine("[ClipboardItemViewModel] ERROR: _pasteService es null!");
+        }
+    }
+
+    /// <summary>
+    /// Actualiza el cálculo de overflow cuando cambia el contenido.
+    /// </summary>
+    partial void OnContentChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsTextOverflowing));
+    }
 }

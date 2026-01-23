@@ -23,7 +23,7 @@ public class ClipboardRepository
         _imageService = imageService;
         
         // Índices para optimización
-        _collection.EnsureIndex(x => x.Hash);
+        _collection.EnsureIndex(x => x.Hash); // Compatibilidad con ContentHash
         _collection.EnsureIndex(x => x.Type);
         _collection.EnsureIndex(x => x.Favorite);
         _collection.EnsureIndex(x => x.UpdatedAt);
@@ -40,35 +40,30 @@ public class ClipboardRepository
     }
 
     /// <summary>
-    /// Obtiene solo items de texto.
+    /// Obtiene solo items de texto que NO son favoritos.
+    /// Filtro: Type == Text AND IsDeleted == false AND Favorite == false
+    /// Los favoritos se muestran solo en el tab de Favoritos.
     /// </summary>
     public IEnumerable<ClipboardItem> GetTextItems()
     {
-        // Excluir favoritos del tab de Texto (los favoritos van al tab de Favoritos)
         return _collection.Find(x => !x.IsDeleted && x.Type == "text" && !x.Favorite)
             .OrderByDescending(x => x.UpdatedAt);
     }
 
     /// <summary>
-    /// Obtiene solo items de imagen.
+    /// Obtiene solo items de imagen que NO son favoritos.
+    /// Filtro: Type == Image AND IsDeleted == false AND Favorite == false
+    /// Los favoritos se muestran solo en el tab de Favoritos.
     /// </summary>
     public IEnumerable<ClipboardItem> GetImageItems()
     {
-        var items = _collection.Find(x => !x.IsDeleted && x.Type == "image")
-            .OrderByDescending(x => x.UpdatedAt)
-            .ToList();
-        
-        System.Diagnostics.Debug.WriteLine($"[ClipboardRepository] GetImageItems: Found {items.Count} items");
-        foreach (var item in items)
-        {
-            System.Diagnostics.Debug.WriteLine($"[ClipboardRepository] Image item: Id={item.Id}, HasImageBase64={!string.IsNullOrEmpty(item.ImageBase64)}, ImageBase64Length={item.ImageBase64?.Length ?? 0}");
-        }
-        
-        return items;
+        return _collection.Find(x => !x.IsDeleted && x.Type == "image" && !x.Favorite)
+            .OrderByDescending(x => x.UpdatedAt);
     }
 
     /// <summary>
     /// Obtiene todos los favoritos (texto e imágenes).
+    /// Filtro simple: IsFavorite == true AND IsDeleted == false
     /// </summary>
     public IEnumerable<ClipboardItem> GetFavorites()
     {
@@ -86,19 +81,40 @@ public class ClipboardRepository
 
     /// <summary>
     /// Obtiene un item por hash (para deduplicación).
+    /// Compatible con Hash y ContentHash.
     /// </summary>
     public ClipboardItem? GetByHash(string hash)
     {
         return _collection.FindOne(x => x.Hash == hash && !x.IsDeleted);
     }
+    
+    /// <summary>
+    /// Obtiene un item por ContentHash (para deduplicación).
+    /// </summary>
+    public ClipboardItem? GetByContentHash(string contentHash)
+    {
+        return _collection.FindOne(x => (x.Hash == contentHash || x.ContentHash == contentHash) && !x.IsDeleted);
+    }
 
     /// <summary>
     /// Agrega o actualiza un item con deduplicación automática.
     /// Si el hash ya existe, actualiza updated_at en lugar de crear duplicado.
+    /// NOTA: La deduplicación real se hace en ClipboardPipelineService.
+    /// Este método solo persiste el item.
     /// </summary>
     public async Task<ClipboardItem> AddOrUpdateAsync(ClipboardItem item)
     {
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        
+        // Asegurar que ContentHash y Hash estén sincronizados
+        if (!string.IsNullOrEmpty(item.ContentHash) && string.IsNullOrEmpty(item.Hash))
+        {
+            item.Hash = item.ContentHash;
+        }
+        else if (!string.IsNullOrEmpty(item.Hash) && string.IsNullOrEmpty(item.ContentHash))
+        {
+            item.ContentHash = item.Hash;
+        }
         
         // Calcular hash si no existe
         if (string.IsNullOrEmpty(item.Hash))
@@ -108,28 +124,7 @@ public class ClipboardRepository
                 : item.ImageBase64 ?? string.Empty;
             
             item.Hash = HashService.CalculateHash(item.Type, content);
-        }
-        
-        // Verificar si ya existe un item con el mismo hash
-        var existing = GetByHash(item.Hash);
-        
-        if (existing != null)
-        {
-            System.Diagnostics.Debug.WriteLine($"[ClipboardRepository] Duplicate detected (hash match), updating existing item. Id: {existing.Id}, Hash: {item.Hash.Substring(0, Math.Min(16, item.Hash.Length))}...");
-            Console.WriteLine($"[ClipboardRepository] Duplicate detected (hash match), updating existing item. Id: {existing.Id}");
-            
-            // Actualizar updated_at del existente
-            existing.UpdatedAt = now;
-            existing.Version++;
-            
-            // Si se está marcando como favorito, actualizar
-            if (item.Favorite)
-            {
-                existing.Favorite = true;
-            }
-            
-            _collection.Update(existing);
-            return existing;
+            item.ContentHash = item.Hash;
         }
         
         // Crear nuevo item
@@ -138,19 +133,29 @@ public class ClipboardRepository
             item.Id = Guid.NewGuid().ToString();
         }
         
-        item.CreatedAt = now;
+        // Asegurar timestamps
+        if (item.CreatedAt == 0)
+        {
+            item.CreatedAt = now;
+        }
         item.UpdatedAt = now;
-        item.IsDeleted = false;
-        item.Version = 1;
         
-        // Si es imagen, guardar en disco
-        if (item.Type == "image" && !string.IsNullOrEmpty(item.ImageBase64))
+        // Asegurar valores por defecto
+        if (item.Version == 0)
+        {
+            item.Version = 1;
+        }
+        item.IsDeleted = false;
+        
+        // Si es imagen y no tiene PhysicalPath, guardar en disco
+        if (item.Type == "image" && !string.IsNullOrEmpty(item.ImageBase64) && string.IsNullOrEmpty(item.PhysicalPath))
         {
             System.Diagnostics.Debug.WriteLine($"[ClipboardRepository] Saving image: Id={item.Id}, ImageBase64Length={item.ImageBase64.Length}");
             try
             {
-                item.ImagePath = await _imageService.SaveImageToDisk(item.Id, item.ImageBase64, item.MimeType);
-                System.Diagnostics.Debug.WriteLine($"[ClipboardRepository] Image saved to disk: {item.ImagePath}");
+                item.PhysicalPath = await _imageService.SaveImageToDisk(item.Id, item.ImageBase64, item.MimeType);
+                item.ImagePath = item.PhysicalPath; // Mantener compatibilidad
+                System.Diagnostics.Debug.WriteLine($"[ClipboardRepository] Image saved to disk: {item.PhysicalPath}");
             }
             catch (Exception ex)
             {
@@ -161,13 +166,6 @@ public class ClipboardRepository
         
         _collection.Insert(item);
         System.Diagnostics.Debug.WriteLine($"[ClipboardRepository] Item inserted: Id={item.Id}, Type={item.Type}, HasImageBase64={!string.IsNullOrEmpty(item.ImageBase64)}");
-        
-        // Verificar que se guardó correctamente
-        var saved = _collection.FindById(item.Id);
-        if (saved != null)
-        {
-            System.Diagnostics.Debug.WriteLine($"[ClipboardRepository] Verification: Saved item Type={saved.Type}, HasImageBase64={!string.IsNullOrEmpty(saved.ImageBase64)}, ImageBase64Length={saved.ImageBase64?.Length ?? 0}");
-        }
         
         return item;
     }
@@ -195,6 +193,7 @@ public class ClipboardRepository
         if (item == null) return false;
         
         item.Favorite = !item.Favorite;
+        item.IsFavorite = item.Favorite; // Mantener sincronizado
         item.UpdatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         item.Version++;
         
