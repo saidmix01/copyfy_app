@@ -1,0 +1,45 @@
+is_global = true
+build_property.AvaloniaNameGeneratorIsEnabled = true
+build_property.AvaloniaNameGeneratorBehavior = InitializeComponent
+build_property.AvaloniaNameGeneratorDefaultFieldModifier = internal
+build_property.AvaloniaNameGeneratorFilterByPath = *
+build_property.AvaloniaNameGeneratorFilterByNamespace = *
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = Copyfy
+build_property.ProjectDir = /home/said-laptod/Documentos/copyfy/copyfy_app/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/App.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/MainWindow.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/Views/AboutModal.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/Views/ChangeDeviceModal.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/Views/FilterPanel.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/Views/GeneralSettingsModal.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/Views/LoginModal.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/Views/RegisterModal.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[/home/said-laptod/Documentos/copyfy/copyfy_app/Views/SettingsModal.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml

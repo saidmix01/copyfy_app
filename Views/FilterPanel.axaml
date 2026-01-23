@@ -1,0 +1,183 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Copyfy.ViewModels"
+             xmlns:models="clr-namespace:Copyfy.Models"
+             xmlns:converters="clr-namespace:Copyfy.Converters"
+             x:Class="Copyfy.Views.FilterPanel"
+             x:DataType="vm:MainWindowViewModel">
+    <UserControl.Resources>
+        <converters:FilterTypeToBorderBrushConverter x:Key="FilterTypeToBorderBrushConverter"/>
+        <models:FilterType x:Key="TextFilterType">Text</models:FilterType>
+        <models:FilterType x:Key="ImageFilterType">Image</models:FilterType>
+        <models:FilterType x:Key="FavoritesFilterType">Favorites</models:FilterType>
+        <models:FilterType x:Key="DocsFilterType">Docs</models:FilterType>
+    </UserControl.Resources>
+    <Border Background="#2A2A2A"
+            CornerRadius="8"
+            Padding="8"
+            MinWidth="200">
+        <StackPanel Spacing="8">
+            <!-- Texto Button -->
+            <Button x:Name="TextButton"
+                    Background="#1E1E1E"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Height="48"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    Cursor="Hand"
+                    Click="OnTextClick"
+                    BorderBrush="{Binding SelectedTab, Converter={StaticResource FilterTypeToBorderBrushConverter}, ConverterParameter={StaticResource TextFilterType}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <Border Grid.Column="0"
+                            Background="#4A9EFF"
+                            CornerRadius="4"
+                            Width="32"
+                            Height="32"
+                            Margin="0,0,12,0">
+                        <TextBlock Text="abc"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                    
+                    <TextBlock Grid.Column="1"
+                               Text="Texto"
+                               FontSize="14"
+                               Foreground="#E0E0E0"
+                               VerticalAlignment="Center"/>
+                </Grid>
+                <Button.Styles>
+                    <Style Selector="Button:pointerover">
+                        <Setter Property="Background" Value="#3A3A3A"/>
+                    </Style>
+                </Button.Styles>
+            </Button>
+            
+            <!-- Imagen Button -->
+            <Button x:Name="ImageButton"
+                    Background="#1E1E1E"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Height="48"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    Cursor="Hand"
+                    Click="OnImageClick"
+                    BorderBrush="{Binding SelectedTab, Converter={StaticResource FilterTypeToBorderBrushConverter}, ConverterParameter={StaticResource ImageFilterType}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <Path Grid.Column="0"
+                          Data="M21 19V5C21 3.89 20.1 3 19 3H5C3.89 3 3 3.89 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19ZM8.5 13.5L11 16.51L14.5 12L19 18H5L8.5 13.5Z"
+                          Fill="#4A9EFF"
+                          Stretch="Uniform"
+                          Width="32"
+                          Height="32"
+                          Margin="0,0,12,0"/>
+                    
+                    <TextBlock Grid.Column="1"
+                               Text="Imagen"
+                               FontSize="14"
+                               Foreground="#E0E0E0"
+                               VerticalAlignment="Center"/>
+                </Grid>
+                <Button.Styles>
+                    <Style Selector="Button:pointerover">
+                        <Setter Property="Background" Value="#3A3A3A"/>
+                    </Style>
+                </Button.Styles>
+            </Button>
+            
+            <!-- Favoritos Button -->
+            <Button x:Name="FavoritesButton"
+                    Background="#1E1E1E"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Height="48"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    Cursor="Hand"
+                    Click="OnFavoritesClick"
+                    BorderBrush="{Binding SelectedTab, Converter={StaticResource FilterTypeToBorderBrushConverter}, ConverterParameter={StaticResource FavoritesFilterType}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <Path Grid.Column="0"
+                          Data="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                          Fill="#FFD93D"
+                          Stretch="Uniform"
+                          Width="32"
+                          Height="32"
+                          Margin="0,0,12,0"/>
+                    
+                    <TextBlock Grid.Column="1"
+                               Text="Favoritos"
+                               FontSize="14"
+                               Foreground="#E0E0E0"
+                               VerticalAlignment="Center"/>
+                </Grid>
+                <Button.Styles>
+                    <Style Selector="Button:pointerover">
+                        <Setter Property="Background" Value="#3A3A3A"/>
+                    </Style>
+                </Button.Styles>
+            </Button>
+            
+            <!-- Docs Button -->
+            <Button x:Name="DocsButton"
+                    Background="#1E1E1E"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Height="48"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Left"
+                    Padding="12,0"
+                    Cursor="Hand"
+                    Click="OnDocsClick"
+                    BorderBrush="{Binding SelectedTab, Converter={StaticResource FilterTypeToBorderBrushConverter}, ConverterParameter={StaticResource DocsFilterType}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <Path Grid.Column="0"
+                          Data="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.89 22 5.99 22H18C19.1 22 20 21.1 20 20V8L14 2ZM16 18H8V16H16V18ZM16 14H8V12H16V14ZM13 9V3.5L18.5 9H13Z"
+                          Fill="#CCCCCC"
+                          Stretch="Uniform"
+                          Width="32"
+                          Height="32"
+                          Margin="0,0,12,0"/>
+                    
+                    <TextBlock Grid.Column="1"
+                               Text="Docs"
+                               FontSize="14"
+                               Foreground="#E0E0E0"
+                               VerticalAlignment="Center"/>
+                </Grid>
+                <Button.Styles>
+                    <Style Selector="Button:pointerover">
+                        <Setter Property="Background" Value="#3A3A3A"/>
+                    </Style>
+                </Button.Styles>
+            </Button>
+        </StackPanel>
+    </Border>
+</UserControl>

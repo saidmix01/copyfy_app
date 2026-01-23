@@ -1,0 +1,437 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Copyfy.Views.GeneralSettingsModal">
+    <Border Background="#2A2A2A"
+            CornerRadius="12"
+            Padding="20"
+            MinWidth="360"
+            MaxWidth="420"
+            MaxHeight="580">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <!-- Back Button -->
+                <Button Grid.Column="0"
+                        x:Name="BackButton"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Width="32"
+                        Height="32"
+                        Cursor="Hand"
+                        ToolTip.Tip="Volver"
+                        Click="OnBackClick"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Padding="0"
+                        Margin="0,0,12,0">
+                    <Path Data="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+                          Fill="#CCCCCC"
+                          Stretch="Uniform"
+                          Width="20"
+                          Height="20"/>
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover">
+                            <Setter Property="Background" Value="#3A3A3A"/>
+                        </Style>
+                    </Button.Styles>
+                </Button>
+                
+                <!-- Title -->
+                <TextBlock Grid.Column="1"
+                           Text="Configuración general"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           Foreground="#FFFFFF"
+                           VerticalAlignment="Center"/>
+                
+                <!-- Close Button -->
+                <Button Grid.Column="2"
+                        x:Name="CloseButton"
+                        Background="#3A3A3A"
+                        BorderThickness="0"
+                        Width="28"
+                        Height="28"
+                        Cursor="Hand"
+                        ToolTip.Tip="Cerrar"
+                        Click="OnCloseClick"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        CornerRadius="14"
+                        Padding="0">
+                    <Path Data="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                          Fill="#CCCCCC"
+                          Stretch="Uniform"
+                          Width="12"
+                          Height="12"/>
+                    <Button.Styles>
+                        <Style Selector="Button:pointerover">
+                            <Setter Property="Background" Value="#E81123"/>
+                        </Style>
+                        <Style Selector="Button:pointerover Path">
+                            <Setter Property="Fill" Value="#FFFFFF"/>
+                        </Style>
+                    </Button.Styles>
+                </Button>
+            </Grid>
+            
+            <!-- Scrollable Content -->
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="20">
+                    
+                    <!-- Iniciar minimizada -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Iniciar minimizada"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FFFFFF"/>
+                        <TextBlock Text="Si está activado, la aplicación se iniciará en la bandeja del sistema sin mostrar la ventana principal."
+                                   FontSize="12"
+                                   Foreground="#AAAAAA"
+                                   TextWrapping="Wrap"
+                                   LineHeight="16"
+                                   Margin="0,0,0,2"/>
+                        <Border x:Name="ToggleBorder"
+                                Background="#3A3A3A"
+                                CornerRadius="12"
+                                Width="48"
+                                Height="24"
+                                Margin="0,4,0,0"
+                                HorizontalAlignment="Left"
+                                Cursor="Hand"
+                                PointerPressed="OnToggleClick">
+                            <Ellipse x:Name="ToggleCircle"
+                                     Width="18"
+                                     Height="18"
+                                     Fill="#FFFFFF"
+                                     HorizontalAlignment="Left"
+                                     Margin="3,0,0,0"
+                                     VerticalAlignment="Center"/>
+                            <Border.Styles>
+                                <Style Selector="Border:pointerover">
+                                    <Setter Property="Background" Value="#4A4A4A"/>
+                                </Style>
+                            </Border.Styles>
+                        </Border>
+                    </StackPanel>
+                    
+                    <!-- Atajo para mostrar/ocultar -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Atajo para mostrar/ocultar"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FFFFFF"/>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="4"
+                                    Margin="0,2,0,0">
+                            <Button x:Name="ShortcutKey1"
+                                    Content="Alt"
+                                    Background="#1E1E1E"
+                                    BorderThickness="1"
+                                    BorderBrush="#3A3A3A"
+                                    Foreground="#E0E0E0"
+                                    FontSize="13"
+                                    Padding="12,8"
+                                    CornerRadius="6"
+                                    Cursor="Hand"
+                                    Click="OnShortcutKeyClick">
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover">
+                                        <Setter Property="Background" Value="#252525"/>
+                                    </Style>
+                                </Button.Styles>
+                            </Button>
+                            <TextBlock Text="+"
+                                       FontSize="16"
+                                       Foreground="#CCCCCC"
+                                       VerticalAlignment="Center"
+                                       Margin="4,0"/>
+                            <Button x:Name="ShortcutKey2"
+                                    Content="X"
+                                    Background="#1E1E1E"
+                                    BorderThickness="1"
+                                    BorderBrush="#3A3A3A"
+                                    Foreground="#E0E0E0"
+                                    FontSize="13"
+                                    Padding="12,8"
+                                    CornerRadius="6"
+                                    Cursor="Hand"
+                                    Click="OnShortcutKeyClick">
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover">
+                                        <Setter Property="Background" Value="#252525"/>
+                                    </Style>
+                                </Button.Styles>
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Text="Haz clic en el botón y presiona la nueva tecla. Esc para cancelar."
+                                   FontSize="11"
+                                   Foreground="#888888"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+                    
+                    <!-- Idioma -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Idioma"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#FFFFFF"/>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="10"
+                                    Margin="0,2,0,0">
+                            <Button x:Name="EnglishButton"
+                                    Background="#1E1E1E"
+                                    BorderThickness="1"
+                                    BorderBrush="#3A3A3A"
+                                    Foreground="#E0E0E0"
+                                    FontSize="13"
+                                    Padding="14,8"
+                                    CornerRadius="6"
+                                    Cursor="Hand"
+                                    Click="OnLanguageClick">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Path Data="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"
+                                          Fill="#CCCCCC"
+                                          Stretch="Uniform"
+                                          Width="18"
+                                          Height="18"/>
+                                    <TextBlock Text="Inglés"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover">
+                                        <Setter Property="Background" Value="#252525"/>
+                                    </Style>
+                                </Button.Styles>
+                            </Button>
+                            <Button x:Name="SpanishButton"
+                                    Background="#4A9EFF"
+                                    BorderThickness="1"
+                                    BorderBrush="#4A9EFF"
+                                    Foreground="#FFFFFF"
+                                    FontSize="13"
+                                    Padding="14,8"
+                                    CornerRadius="6"
+                                    Cursor="Hand"
+                                    Click="OnLanguageClick">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="8">
+                                    <Path Data="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"
+                                          Fill="#FFFFFF"
+                                          Stretch="Uniform"
+                                          Width="18"
+                                          Height="18"/>
+                                    <TextBlock Text="Español"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button.Styles>
+                                    <Style Selector="Button:pointerover">
+                                        <Setter Property="Background" Value="#3A8EE5"/>
+                                    </Style>
+                                </Button.Styles>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                    
+                    <!-- Personalización -->
+                    <StackPanel Spacing="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <TextBlock Grid.Column="0"
+                                       Text="Personalización"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FFFFFF"
+                                       VerticalAlignment="Center"/>
+                            
+                            <StackPanel Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        Spacing="8">
+                                <Path Data="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z"
+                                      Fill="#CCCCCC"
+                                      Stretch="Uniform"
+                                      Width="20"
+                                      Height="20"
+                                      VerticalAlignment="Center"/>
+                                <Button Content="Resetear colores"
+                                        Background="#1E1E1E"
+                                        BorderThickness="1"
+                                        BorderBrush="#3A3A3A"
+                                        Foreground="#E0E0E0"
+                                        FontSize="12"
+                                        Padding="10,6"
+                                        CornerRadius="5"
+                                        Cursor="Hand"
+                                        Click="OnResetColorsClick">
+                                    <Button.Styles>
+                                        <Style Selector="Button:pointerover">
+                                            <Setter Property="Background" Value="#252525"/>
+                                        </Style>
+                                    </Button.Styles>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        
+                        <!-- Color Selectors -->
+                        <StackPanel Spacing="8"
+                                    Margin="0,4,0,0">
+                            <!-- Primario -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Grid.Column="0"
+                                           Text="Primario"
+                                           FontSize="13"
+                                           Foreground="#E0E0E0"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,0"/>
+                                
+                                <StackPanel Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            VerticalAlignment="Center">
+                                    <Border Background="#0a84ff"
+                                            Width="20"
+                                            Height="20"
+                                            CornerRadius="3"
+                                            BorderThickness="1"
+                                            BorderBrush="#3A3A3A"
+                                            Cursor="Hand"
+                                            PointerPressed="OnPrimaryColorClick"/>
+                                    <TextBlock Text="#0a84ff"
+                                               FontSize="12"
+                                               FontFamily="Consolas, Courier New, monospace"
+                                               Foreground="#AAAAAA"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            
+                            <!-- Secundario -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Grid.Column="0"
+                                           Text="Secundario"
+                                           FontSize="13"
+                                           Foreground="#E0E0E0"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,0"/>
+                                
+                                <StackPanel Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            VerticalAlignment="Center">
+                                    <Border Background="#30d158"
+                                            Width="20"
+                                            Height="20"
+                                            CornerRadius="3"
+                                            BorderThickness="1"
+                                            BorderBrush="#3A3A3A"
+                                            Cursor="Hand"
+                                            PointerPressed="OnSecondaryColorClick"/>
+                                    <TextBlock Text="#30d158"
+                                               FontSize="12"
+                                               FontFamily="Consolas, Courier New, monospace"
+                                               Foreground="#AAAAAA"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            
+                            <!-- Fondo (App) -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Grid.Column="0"
+                                           Text="Fondo (App)"
+                                           FontSize="13"
+                                           Foreground="#E0E0E0"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,0"/>
+                                
+                                <StackPanel Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            VerticalAlignment="Center">
+                                    <Border Background="#1E1E1E"
+                                            Width="20"
+                                            Height="20"
+                                            CornerRadius="3"
+                                            BorderThickness="1"
+                                            BorderBrush="#3A3A3A"
+                                            Cursor="Hand"
+                                            PointerPressed="OnAppBackgroundColorClick"/>
+                                    <TextBlock Text="#1E1E1E"
+                                               FontSize="12"
+                                               FontFamily="Consolas, Courier New, monospace"
+                                               Foreground="#AAAAAA"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            
+                            <!-- Fondo (Base) -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock Grid.Column="0"
+                                           Text="Fondo (Base)"
+                                           FontSize="13"
+                                           Foreground="#E0E0E0"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,0"/>
+                                
+                                <StackPanel Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            VerticalAlignment="Center">
+                                    <Border Background="#252525"
+                                            Width="20"
+                                            Height="20"
+                                            CornerRadius="3"
+                                            BorderThickness="1"
+                                            BorderBrush="#3A3A3A"
+                                            Cursor="Hand"
+                                            PointerPressed="OnBaseBackgroundColorClick"/>
+                                    <TextBlock Text="#252525"
+                                               FontSize="12"
+                                               FontFamily="Consolas, Courier New, monospace"
+                                               Foreground="#AAAAAA"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                    
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>
